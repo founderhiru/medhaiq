@@ -91,6 +91,9 @@ const _bodyClass = typeof bodyClass !== 'undefined' && bodyClass ? bodyClass : '
       <% } %>
       <a href="/dashboard/reports" class="shell-link <%= _activeNav === 'reports' ? 'active' : '' %>"><span class="dot"></span> Reports</a>
       <a href="/resume" class="shell-link <%= _activeNav === 'resume' ? 'active' : '' %>"><span class="dot"></span> Resume Intelligence</a>
+      <% if (process.env.CAMPUS_V2_ENABLED === 'on') { %>
+      <a href="/campus" class="shell-link <%= _activeNav === 'campus' ? 'active' : '' %>"><span class="dot"></span> Campus</a>
+      <% } %>
       <a href="/settings" class="shell-link <%= _activeNav === 'settings' ? 'active' : '' %>"><span class="dot"></span> Settings</a>
       <% if (typeof isFounder !== 'undefined' && isFounder) { %>
       <a href="/founder" class="shell-link <%= _activeNav === 'founder' ? 'active' : '' %>"><span class="dot"></span> Founder Dashboard</a>

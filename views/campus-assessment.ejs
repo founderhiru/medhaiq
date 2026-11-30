@@ -1,0 +1,72 @@
+<%
+/* views/campus-assessment.ejs — baseline career-readiness assessment.
+   Questions come from config/campus-v2.js (answer key never sent to the
+   browser). Scored server-side by POST /campus/api/assessment. */
+%>
+<%- include('partials/workspace-shell-top', { pageTitle: 'Career readiness assessment — MedhaIQ', activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+
+<h1>Career readiness baseline</h1>
+<p class="cv-sub">Fourteen quick questions across five areas. Technical and problem-solving are knowledge checks; communication, resume and interview readiness are self-reported, and are labelled that way in your results. This is separate from your interview scores.</p>
+
+<form id="cvAssessForm" novalidate>
+<% cfg.DIMENSION_ORDER.forEach(function(dim){ %>
+  <h3 style="margin:22px 0 10px;"><%= cfg.DIMENSIONS[dim].label %> <span class="cv-tag">· <%= cfg.DIMENSIONS[dim].method %></span></h3>
+  <% questions.filter(function(q){ return q.dimension === dim; }).forEach(function(q){ %>
+  <fieldset class="cv-q">
+    <% var parts = q.prompt.split('\n\n'); %>
+    <p><%= parts[0] %></p>
+    <% if (parts.length > 1) { %><pre><%= parts.slice(1).join('\n\n') %></pre><% } %>
+    <% if (q.type === 'mcq') { q.options.forEach(function(o){ %>
+      <label class="cv-opt"><input type="radio" name="<%= q.id %>" value="<%= o.id %>" required><span><%= o.text %></span></label>
+    <% }); } else { %>
+      <div class="cv-scale">
+        <% [1,2,3,4,5].forEach(function(n){ %>
+        <label><input type="radio" name="<%= q.id %>" value="<%= n %>" required><span><%= n %></span></label>
+        <% }); %>
+      </div>
+      <div class="cv-scale-ends"><span>Not at all</span><span>Very confident</span></div>
+    <% } %>
+  </fieldset>
+  <% }); %>
+<% }); %>
+  <div class="cv-error" id="cvErr" role="alert" aria-live="polite"></div>
+  <button type="submit" class="cv-btn" id="cvSubmit">See my baseline</button>
+</form>
+
+<script>
+(function () {
+  var form = document.getElementById('cvAssessForm');
+  var err = document.getElementById('cvErr');
+  var btn = document.getElementById('cvSubmit');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    err.textContent = '';
+    var responses = {}, missing = null;
+    Array.prototype.forEach.call(form.querySelectorAll('fieldset.cv-q'), function (fs) {
+      var checked = fs.querySelector('input:checked');
+      var any = fs.querySelector('input');
+      if (checked) { responses[checked.name] = checked.value; }
+      else if (!missing) { missing = fs; }
+    });
+    if (missing) {
+      err.textContent = 'Please answer every question.';
+      missing.scrollIntoView({ block: 'center' });
+      return;
+    }
+    btn.disabled = true;
+    fetch('/campus/api/assessment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ responses: responses })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok && x.d.next) { window.location.href = x.d.next; return; }
+        err.textContent = (x.d && x.d.error) || 'Something went wrong.';
+        btn.disabled = false;
+      })
+      .catch(function () { err.textContent = 'Network error. Please try again.'; btn.disabled = false; });
+  });
+})();
+</script>
+<%- include('partials/workspace-shell-bottom') %>

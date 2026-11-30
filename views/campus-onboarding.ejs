@@ -1,0 +1,118 @@
+<%
+/* views/campus-onboarding.ejs — MedhaIQ Campus v2 student onboarding.
+   Shared shell + campus-v2.css. Saves via POST /campus/api/profile (JSON). */
+const p = profile || {};
+const has = (arr, v) => Array.isArray(arr) && arr.indexOf(v) !== -1;
+%>
+<%- include('partials/workspace-shell-top', { pageTitle: 'Campus onboarding — MedhaIQ', activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+
+<h1>Set up MedhaIQ Campus</h1>
+<p class="cv-sub">Tell us about your studies and the career you are aiming for. This shapes your learning pathway and your readiness baseline. It takes about two minutes.</p>
+
+<form class="cv-form" id="cvProfileForm" novalidate>
+  <div class="cv-field">
+    <label for="educationLevel">Education level</label>
+    <select id="educationLevel" name="educationLevel" required>
+      <option value="">Select…</option>
+      <% cfg.EDUCATION_LEVELS.forEach(function(e){ %>
+      <option value="<%= e.id %>" <%= p.education_level === e.id ? 'selected' : '' %>><%= e.label %></option>
+      <% }); %>
+    </select>
+  </div>
+  <div class="cv-field">
+    <label for="graduationYear">Graduation year</label>
+    <input type="number" id="graduationYear" name="graduationYear" inputmode="numeric" min="<%= thisYear - 5 %>" max="<%= thisYear + 8 %>" value="<%= p.graduation_year || '' %>" required>
+  </div>
+  <div class="cv-field">
+    <label for="branch">Engineering branch</label>
+    <select id="branch" name="branch" required>
+      <option value="">Select…</option>
+      <% cfg.BRANCHES.forEach(function(b){ %>
+      <option <%= p.branch === b ? 'selected' : '' %>><%= b %></option>
+      <% }); %>
+    </select>
+  </div>
+  <div class="cv-field">
+    <label for="college">College</label>
+    <input type="text" id="college" name="college" maxlength="255" autocomplete="organization" value="<%= p.college || '' %>" required>
+  </div>
+  <div class="cv-field">
+    <label for="university">University <span class="cv-muted">(optional)</span></label>
+    <input type="text" id="university" name="university" maxlength="255" value="<%= p.university || '' %>">
+  </div>
+  <fieldset>
+    <legend class="cv-legend">Current technical skills</legend>
+    <div class="cv-checks">
+      <% cfg.SKILL_OPTIONS.forEach(function(s){ %>
+      <label><input type="checkbox" name="currentSkills" value="<%= s %>" <%= has(p.current_skills, s) ? 'checked' : '' %>><span><%= s %></span></label>
+      <% }); %>
+    </div>
+  </fieldset>
+  <div class="cv-field">
+    <label for="targetRole">Target job role</label>
+    <select id="targetRole" name="targetRole" required>
+      <option value="">Select…</option>
+      <% cfg.TARGET_ROLES.forEach(function(r){ %>
+      <option <%= p.target_role === r ? 'selected' : '' %>><%= r %></option>
+      <% }); %>
+    </select>
+  </div>
+  <fieldset>
+    <legend class="cv-legend">Career interests</legend>
+    <div class="cv-checks">
+      <% cfg.CAREER_INTERESTS.forEach(function(s){ %>
+      <label><input type="checkbox" name="careerInterests" value="<%= s %>" <%= has(p.career_interests, s) ? 'checked' : '' %>><span><%= s %></span></label>
+      <% }); %>
+    </div>
+  </fieldset>
+  <div class="cv-field">
+    <label for="pathwayKey">Learning pathway</label>
+    <select id="pathwayKey" name="pathwayKey">
+      <% Object.keys(cfg.PATHWAYS).forEach(function(k){ var pw = cfg.PATHWAYS[k]; %>
+      <option value="<%= k %>" <%= (p.pathway_key || cfg.DEFAULT_PATHWAY_KEY) === k ? 'selected' : '' %>><%= pw.name %> — <%= pw.weeks %> weeks</option>
+      <% }); %>
+    </select>
+  </div>
+  <p class="cv-muted">Resume upload is optional and is handled in <a href="/resume">Resume Intelligence</a>.</p>
+  <div class="cv-error" id="cvErr" role="alert" aria-live="polite"></div>
+  <div><button type="submit" class="cv-btn" id="cvSave">Save and continue</button></div>
+</form>
+
+<script>
+(function () {
+  var form = document.getElementById('cvProfileForm');
+  var err = document.getElementById('cvErr');
+  var btn = document.getElementById('cvSave');
+  function checked(name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; });
+  }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    err.textContent = '';
+    btn.disabled = true;
+    fetch('/campus/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        educationLevel: form.educationLevel.value,
+        graduationYear: form.graduationYear.value,
+        branch: form.branch.value,
+        college: form.college.value,
+        university: form.university.value,
+        currentSkills: checked('currentSkills'),
+        targetRole: form.targetRole.value,
+        careerInterests: checked('careerInterests'),
+        pathwayKey: form.pathwayKey.value
+      })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok && x.d.next) { window.location.href = x.d.next; return; }
+        err.textContent = (x.d && x.d.error) || 'Something went wrong.';
+        btn.disabled = false;
+      })
+      .catch(function () { err.textContent = 'Network error. Please try again.'; btn.disabled = false; });
+  });
+})();
+</script>
+<%- include('partials/workspace-shell-bottom') %>

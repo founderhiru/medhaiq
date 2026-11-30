@@ -1,0 +1,96 @@
+<%
+/* views/campus-dashboard.ejs — MedhaIQ Campus student dashboard (Phase 1).
+   Honest empty states: learning progress and projects show "not started"
+   rather than invented numbers. Interview scores (five-vector) are shown
+   read-only and are never merged with campus readiness. */
+const dimScores = assessment ? assessment.dimension_scores : null;
+const fmt = (n) => Math.round(Number(n));
+const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+%>
+<%- include('partials/workspace-shell-top', { pageTitle: 'Campus — MedhaIQ', activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+
+<h1>MedhaIQ Campus</h1>
+<p class="cv-sub">From Campus to Career. Learn. Build. Practice. Get Hired.<br>
+  Target: <strong><%= profile.target_role %></strong> · <%= profile.college %><%= profile.graduation_year ? ' · Class of ' + profile.graduation_year : '' %></p>
+
+<div class="cv-grid">
+  <section class="cv-card cv-span-7" aria-labelledby="cvReady">
+    <h3 id="cvReady">Career readiness</h3>
+    <% if (!assessment) { %>
+      <div class="cv-empty">Take the 5-minute baseline to see where you stand across technical foundations, problem-solving, communication, resume and interview readiness.</div>
+      <p><a class="cv-btn" href="/campus/assessment">Start baseline assessment</a></p>
+    <% } else { %>
+      <div class="cv-big"><%= fmt(assessment.overall_score) %><small> / 100</small></div>
+      <div class="cv-muted">Baseline from <%= when(assessment.completed_at) %> · separate from your interview scores</div>
+      <% cfg.DIMENSION_ORDER.forEach(function(d){ var v = fmt(dimScores[d]); %>
+      <div class="cv-dim-row">
+        <div class="cv-dim-head"><span><%= cfg.DIMENSIONS[d].label %> <span class="cv-tag">· <%= cfg.DIMENSIONS[d].method %></span></span><strong><%= v %></strong></div>
+        <div class="cv-bar" role="img" aria-label="<%= cfg.DIMENSIONS[d].label %> <%= v %> out of 100"><span style="width: <%= v %>%"></span></div>
+      </div>
+      <% }); %>
+      <p><a class="cv-btn secondary" href="/campus/assessment">Retake assessment</a></p>
+    <% } %>
+  </section>
+
+  <section class="cv-card cv-span-5" aria-labelledby="cvNext">
+    <h3 id="cvNext">Recommended next steps</h3>
+    <% if (assessment && assessment.recommendations && assessment.recommendations.length) { %>
+      <ul class="cv-list">
+        <% assessment.recommendations.forEach(function(r){ %>
+        <li><strong><%= r.label %></strong> <span class="cv-tag">(<%= fmt(r.score) %>)</span><br><%= r.action %></li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <div class="cv-empty">Your recommendations appear here after the baseline assessment.</div>
+    <% } %>
+  </section>
+
+  <section class="cv-card cv-span-6" aria-labelledby="cvPath">
+    <h3 id="cvPath">Learning pathway</h3>
+    <strong><%= pathway.name %></strong> <span class="cv-muted">· <%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules</span>
+    <div class="cv-bar" style="margin:12px 0;" role="img" aria-label="Progress 0 percent"><span style="width:0%"></span></div>
+    <div class="cv-muted">0% complete — lessons, quizzes and exercises are being prepared and reviewed; they will appear here once approved.</div>
+    <ol class="cv-list" style="margin-top:12px; padding-left:18px; list-style: decimal;">
+      <% pathway.modules.forEach(function(m){ %><li><%= m %></li><% }); %>
+    </ol>
+  </section>
+
+  <section class="cv-card cv-span-6" aria-labelledby="cvProj">
+    <h3 id="cvProj">Projects and milestones</h3>
+    <div class="cv-empty">Guided projects unlock as you progress through the pathway.</div>
+    <ul class="cv-list" style="margin-top:10px;">
+      <% cfg.PROJECT_TEMPLATES.forEach(function(t){ %><li><%= t.name %> <span class="cv-tag">· coming soon</span></li><% }); %>
+    </ul>
+  </section>
+
+  <section class="cv-card cv-span-6" aria-labelledby="cvInt">
+    <h3 id="cvInt">Interview practice</h3>
+    <% if (recentInterviews && recentInterviews.length) { %>
+      <ul class="cv-list">
+        <% recentInterviews.forEach(function(s){ %>
+        <li><a href="/interview/report/<%= s.id %>"><%= s.role_title || 'Interview' %></a>
+          <span class="cv-tag">· <%= s.status %><%= (s.overall_score !== null && s.overall_score !== undefined) ? ' · interview score ' + Math.round(Number(s.overall_score)) : '' %></span></li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <div class="cv-empty">No practice interviews yet. Graduate-level interview modes arrive in a later release; you can run a standard practice interview today.</div>
+    <% } %>
+    <p><a class="cv-btn secondary" href="/interview">Practise an interview</a></p>
+  </section>
+
+  <section class="cv-card cv-span-6" aria-labelledby="cvHist">
+    <h3 id="cvHist">Readiness history</h3>
+    <% if (snapshots && snapshots.length) { %>
+      <ul class="cv-list">
+        <% snapshots.forEach(function(s){ %>
+        <li><%= when(s.created_at) %> <strong style="float:right;"><%= fmt(s.overall_score) %></strong></li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <div class="cv-empty">Each assessment you complete is saved here so you can see progress over time.</div>
+    <% } %>
+  </section>
+</div>
+
+<p style="margin-top:20px;"><a class="cv-btn secondary" href="/campus/onboarding">Edit profile</a></p>
+<%- include('partials/workspace-shell-bottom') %>

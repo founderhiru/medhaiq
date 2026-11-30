@@ -1,0 +1,76 @@
+/* MedhaIQ Campus v2 — light-first student experience.
+   Scoped entirely to body.campus-v2 so no existing page is affected.
+   Reuses the shared shell (navy sidebar), brand fonts and blue-purple accents. */
+body.campus-v2 { background: #F7F6F2; }
+body.campus-v2 .workspace-content {
+  --muted: #5F6B82; --dim: #5F6B82; --border: #E5E7EB;
+  --cv-ink: #0B1020; --cv-blue: #2F5FD0; --cv-purple: #6D28D9; --cv-track: #E8EAF2;
+  color: var(--cv-ink);
+  max-width: 1120px;
+  overflow-x: hidden;
+}
+body.campus-v2 .workspace-content h1,
+body.campus-v2 .workspace-content h2,
+body.campus-v2 .workspace-content h3 { color: var(--cv-ink); font-family: var(--font-display); }
+body.campus-v2 .cv-sub { color: var(--muted); margin: 4px 0 24px; font-size: 15px; max-width: 62ch; }
+body.campus-v2 .cv-grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+body.campus-v2 .cv-card {
+  grid-column: span 12; background: #fff; border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.05); min-width: 0;
+}
+body.campus-v2 .cv-card h3 { margin: 0 0 12px; font-size: 16px; }
+@media (min-width: 900px) {
+  body.campus-v2 .cv-span-7 { grid-column: span 7; }
+  body.campus-v2 .cv-span-5 { grid-column: span 5; }
+  body.campus-v2 .cv-span-6 { grid-column: span 6; }
+}
+body.campus-v2 .cv-big { font-family: var(--font-display); font-size: 44px; font-weight: 800; line-height: 1; }
+body.campus-v2 .cv-big small { font-size: 16px; color: var(--muted); font-weight: 600; }
+body.campus-v2 .cv-dim-row { margin: 12px 0; }
+body.campus-v2 .cv-dim-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+body.campus-v2 .cv-tag { font-size: 11px; color: var(--muted); }
+body.campus-v2 .cv-bar { height: 8px; background: var(--cv-track); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+body.campus-v2 .cv-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--cv-blue), var(--cv-purple)); border-radius: 99px; }
+body.campus-v2 .cv-list { list-style: none; margin: 0; padding: 0; }
+body.campus-v2 .cv-list li { padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+body.campus-v2 .cv-list li:first-child { border-top: 0; }
+body.campus-v2 .cv-muted { color: var(--muted); font-size: 13px; }
+body.campus-v2 .cv-empty { background: #F7F8FC; border: 1px dashed #C9CFE0; border-radius: 10px; padding: 14px; color: var(--muted); font-size: 14px; }
+body.campus-v2 .cv-btn {
+  display: inline-block; background: #0F1B3D; color: #fff; border: 0; border-radius: 10px;
+  padding: 11px 18px; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; min-height: 44px;
+}
+body.campus-v2 .cv-btn:hover { background: #1B2D63; }
+body.campus-v2 .cv-btn.secondary { background: #fff; color: #0F1B3D; border: 1px solid #C9CFE0; }
+body.campus-v2 .cv-btn[disabled] { opacity: .6; cursor: default; }
+body.campus-v2 .cv-pill { display: inline-block; font-size: 12px; background: #EEF1FB; color: #2F4A9A; border-radius: 99px; padding: 3px 10px; margin: 2px 4px 2px 0; }
+/* Forms */
+body.campus-v2 .cv-form { display: grid; gap: 16px; max-width: 720px; }
+body.campus-v2 .cv-field label, body.campus-v2 .cv-legend { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+body.campus-v2 .cv-field input[type=text], body.campus-v2 .cv-field input[type=number], body.campus-v2 .cv-field select {
+  width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #C9CFE0; border-radius: 10px;
+  background: #fff; color: var(--cv-ink); font-size: 16px; min-height: 44px;
+}
+body.campus-v2 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+body.campus-v2 .cv-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+body.campus-v2 .cv-checks label {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid #C9CFE0; border-radius: 99px;
+  padding: 8px 14px; font-size: 14px; font-weight: 500; background: #fff; cursor: pointer; margin: 0; min-height: 40px;
+}
+body.campus-v2 .cv-checks input:checked + span { color: var(--cv-purple); font-weight: 700; }
+body.campus-v2 .cv-error { color: #B42318; font-size: 14px; min-height: 20px; }
+body.campus-v2 .cv-q { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff; margin-bottom: 12px; }
+body.campus-v2 .cv-q pre { white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 14px; background: #F7F8FC; padding: 10px; border-radius: 8px; margin: 8px 0 0; }
+body.campus-v2 .cv-q p { margin: 0 0 10px; font-weight: 600; font-size: 15px; }
+body.campus-v2 .cv-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px; min-height: 40px; }
+body.campus-v2 .cv-opt:hover { background: #F2F4FB; }
+body.campus-v2 .cv-scale { display: flex; flex-wrap: wrap; gap: 8px; }
+body.campus-v2 .cv-scale label { border: 1px solid #C9CFE0; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; min-width: 44px; text-align: center; background: #fff; }
+body.campus-v2 .cv-scale input { position: absolute; opacity: 0; }
+body.campus-v2 .cv-scale input:checked + span { color: var(--cv-purple); }
+body.campus-v2 .cv-scale label:has(input:checked) { border-color: var(--cv-purple); background: #F3EEFE; }
+body.campus-v2 .cv-scale-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; max-width: 320px; }
+@media (max-width: 600px) {
+  body.campus-v2 .cv-big { font-size: 36px; }
+  body.campus-v2 .cv-card { padding: 16px; }
+}

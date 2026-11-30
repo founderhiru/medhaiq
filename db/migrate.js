@@ -1341,6 +1341,9 @@ async function runMigrations() {
     // Google TTS character/cost ledger (additive-only; own file).
     migrations.push(require('./tts-usage-migration'));
 
+    // MedhaIQ Campus v2 Phase 1 (additive-only; own file; reversible via its `down`).
+    migrations.push(require('./campus-v2-migration'));
+
     for (const m of migrations) {
       if (done.has(m.name)) {
         console.log(`[migrate] already applied: ${m.name}`);
