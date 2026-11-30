@@ -4,6 +4,7 @@
 <h1><%= pathway.name %></h1>
 <p class="cv-sub"><%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules. Each module has lessons, a knowledge check and a practical exercise. Lessons record your progress; knowledge-check scores are learning scores and are separate from your interview scores.</p>
 <%- include('partials/campus-learn-draft-banner') %>
+<p style="margin:0 0 12px;"><a class="cv-btn secondary" href="/campus/learn/syllabus">View the 12-week syllabus</a></p>
 
 <div class="cv-card">
   <div class="cv-dim-head"><strong>Overall progress</strong><strong><%= progress.overallPercent %>%</strong></div>

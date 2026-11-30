@@ -83,7 +83,17 @@ async function getExercises(userId, pathwayKey) {
   return out;
 }
 
+/** Exercise keys the student has saved a response for. */
+async function getExerciseKeys(userId, pathwayKey) {
+  const { rows } = await pool.query(
+    'SELECT exercise_key FROM campus_exercise_submissions WHERE user_id=$1 AND pathway_key=$2',
+    [userId, pathwayKey]
+  );
+  return new Set(rows.map((r) => r.exercise_key));
+}
+
 module.exports = {
+  getExerciseKeys,
   getCompletedLessonKeys, markLessonComplete, unmarkLesson,
   saveQuizAttempt, getPassedModuleKeys, getQuizSummary,
   saveExercise, getExercises,

@@ -60,6 +60,17 @@ router.get('/', requireAuthPage, async (req, res) => {
   } catch (err) { renderError(req, res, 'pathway', err); }
 });
 
+router.get('/syllabus', requireAuthPage, async (req, res) => {
+  try {
+    const ctx = await loadContext(req, res); if (!ctx) return;
+    const exKeys = await learnDb.getExerciseKeys(req.user.id, ctx.pathway.key);
+    const syllabus = L.buildSyllabus(ctx.pathway, ctx.done, ctx.passed, exKeys);
+    res.render('campus-learn-syllabus', {
+      ...base, shellUser: req.user, pathway: ctx.pathway, syllabus, progress: ctx.progress,
+    });
+  } catch (err) { renderError(req, res, 'syllabus', err); }
+});
+
 router.get('/:module', requireAuthPage, async (req, res) => {
   try {
     const ctx = await loadContext(req, res); if (!ctx) return;

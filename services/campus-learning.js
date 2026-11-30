@@ -39,11 +39,17 @@ function getPathway(key) {
     .filter(isVisible)
     .map((m) => ({ ...m, lessons: m.lessons.filter(isVisible) }))
     .filter((m) => m.lessons.length > 0);
+  const visibleLessons = new Set(modules.flatMap((m) => m.lessons.map((l) => l.key)));
+  const schedule = (raw.schedule || [])
+    .map((w) => ({ ...w, lessons: w.lessons.filter((k) => visibleLessons.has(k)) }))
+    .filter((w) => modules.some((m) => m.key === w.module) && (w.lessons.length || w.quiz || w.exercise));
   return {
     key: raw.key,
     name: raw.name,
     version: raw.version,
     weeks: raw.weeks,
+    overview: raw.overview || null,
+    schedule,
     review: raw.review,
     isDraft: showDraft() && raw.modules.some((m) => m.status !== 'approved' || m.lessons.some((l) => l.status !== 'approved')),
     modules,
@@ -145,6 +151,46 @@ function nextActivity(pathway, completedLessonKeys, passedModuleKeys) {
   return null;
 }
 
+const QUIZ_MINUTES = 15;
+const EXERCISE_MINUTES = 60;
+// Lesson minutes are reading time only; students also practise, take notes and revisit.
+const PRACTICE_FACTOR = 3;
+
+/**
+ * Week-by-week syllabus for a visible pathway, with the student's progress
+ * folded in. Hours = lesson reading minutes x PRACTICE_FACTOR + 15 per knowledge check + 60 per
+ * exercise, rounded to the nearest half hour. Pure; no I/O.
+ */
+function buildSyllabus(pathway, completedLessonKeys, passedModuleKeys, exerciseKeys) {
+  const done = completedLessonKeys instanceof Set ? completedLessonKeys : new Set(completedLessonKeys || []);
+  const passed = passedModuleKeys instanceof Set ? passedModuleKeys : new Set(passedModuleKeys || []);
+  const ex = exerciseKeys instanceof Set ? exerciseKeys : new Set(exerciseKeys || []);
+  let totalMinutes = 0;
+  const weeks = (pathway.schedule || []).map((w) => {
+    const mod = pathway.modules.find((m) => m.key === w.module);
+    const lessons = w.lessons.map((k) => {
+      const l = mod.lessons.find((x) => x.key === k);
+      return { key: l.key, title: l.title, minutes: l.minutes, done: done.has(l.key) };
+    });
+    const exercise = w.exercise ? mod.exercises.find((e) => e.key === w.exercise) : null;
+    const minutes = lessons.reduce((a, l) => a + l.minutes * PRACTICE_FACTOR, 0) + (w.quiz ? QUIZ_MINUTES : 0) + (exercise ? EXERCISE_MINUTES : 0);
+    totalMinutes += minutes;
+    const items = lessons.length + (w.quiz ? 1 : 0) + (exercise ? 1 : 0);
+    const itemsDone = lessons.filter((l) => l.done).length + (w.quiz && passed.has(mod.key) ? 1 : 0) + (exercise && ex.has(exercise.key) ? 1 : 0);
+    return {
+      week: w.week, title: w.title, outcome: w.outcome,
+      moduleKey: mod.key, moduleTitle: mod.title,
+      lessons,
+      quiz: w.quiz ? { passed: passed.has(mod.key) } : null,
+      exercise: exercise ? { key: exercise.key, title: exercise.title, done: ex.has(exercise.key) } : null,
+      hours: Math.round((minutes / 60) * 2) / 2,
+      items, itemsDone,
+      status: itemsDone === items ? 'completed' : itemsDone === 0 ? 'not_started' : 'in_progress',
+    };
+  });
+  return { weeks, totalHours: Math.round((totalMinutes / 60) * 2) / 2 };
+}
+
 /**
  * Structural validation of the full (unfiltered) content. Used by tests and
  * safe to call at boot. Returns an array of problem strings (empty = valid).
@@ -199,11 +245,38 @@ function validatePathway(raw) {
     });
   });
   if (raw && raw.weeks && weeks !== raw.weeks) bad(`module weeks sum to ${weeks}, pathway says ${raw.weeks}`);
+  if (!Array.isArray(raw.schedule) || !raw.schedule.length) bad('pathway needs a schedule');
+  else {
+    const sched = raw.schedule;
+    sched.forEach((w, i) => { if (w.week !== i + 1) bad(`schedule week ${w.week} out of order (expected ${i + 1})`); });
+    if (raw.weeks && sched.length !== raw.weeks) bad(`schedule has ${sched.length} weeks, pathway says ${raw.weeks}`);
+    const seenLessons = []; const seenQuiz = []; const seenEx = [];
+    let lastModuleIdx = -1;
+    sched.forEach((w) => {
+      const mi = (raw.modules || []).findIndex((m) => m.key === w.module);
+      if (mi === -1) { bad(`week ${w.week}: unknown module ${w.module}`); return; }
+      if (mi < lastModuleIdx) bad(`week ${w.week}: modules out of order`);
+      lastModuleIdx = mi;
+      const m = raw.modules[mi];
+      if (!w.title || !w.outcome) bad(`week ${w.week}: needs title and outcome`);
+      (w.lessons || []).forEach((k) => { if (!m.lessons.some((l) => l.key === k)) bad(`week ${w.week}: lesson ${k} not in ${m.key}`); seenLessons.push(k); });
+      if (w.quiz) seenQuiz.push(m.key);
+      if (w.exercise) { if (!m.exercises.some((e) => e.key === w.exercise)) bad(`week ${w.week}: exercise ${w.exercise} not in ${m.key}`); seenEx.push(w.exercise); }
+    });
+    const allLessons = (raw.modules || []).flatMap((m) => m.lessons.map((l) => l.key));
+    allLessons.forEach((k) => { const n = seenLessons.filter((x) => x === k).length; if (n !== 1) bad(`lesson ${k} scheduled ${n} times`); });
+    (raw.modules || []).forEach((m) => {
+      const q = seenQuiz.filter((x) => x === m.key).length; if (q !== 1) bad(`${m.key} quiz scheduled ${q} times`);
+      m.exercises.forEach((e) => { const n = seenEx.filter((x) => x === e.key).length; if (n !== 1) bad(`exercise ${e.key} scheduled ${n} times`); });
+    });
+    const o = raw.overview;
+    if (!o || !Array.isArray(o.prerequisites) || !o.prerequisites.length || !Array.isArray(o.outcomes) || o.outcomes.length < 3 || !o.audience) bad('overview needs audience, prerequisites and >=3 outcomes');
+  }
   return problems;
 }
 
 module.exports = {
   SOURCES, QUIZ_PASS_PERCENT,
   getRawPathway, getPathway, findModule, findLesson,
-  getPublicQuiz, scoreQuiz, computeProgress, nextActivity, validatePathway, showDraft,
+  getPublicQuiz, scoreQuiz, computeProgress, nextActivity, validatePathway, showDraft, buildSyllabus, QUIZ_MINUTES, EXERCISE_MINUTES,
 };

@@ -127,5 +127,25 @@ check('validation catches broken content', () => {
   assert.ok(problems.some((p) => /correct option missing/.test(p)));
   assert.ok(problems.some((p) => /unknown source/.test(p)));
 });
+check('syllabus has 12 ordered weeks and a plausible total', () => {
+  const sy = L.buildSyllabus(pathway, new Set(), new Set(), new Set());
+  assert.strictEqual(sy.weeks.length, 12);
+  assert.ok(sy.weeks.every((w, i) => w.week === i + 1 && w.status === 'not_started' && w.hours > 0));
+  assert.ok(sy.totalHours > 20 && sy.totalHours < 150);
+});
+check('syllabus reflects progress per week', () => {
+  const w1 = pathway.schedule[0];
+  const sy = L.buildSyllabus(pathway, new Set(w1.lessons), new Set([w1.module]), new Set([w1.exercise]));
+  assert.strictEqual(sy.weeks[0].status, 'completed');
+  assert.strictEqual(sy.weeks[1].status, 'not_started');
+});
+check('validation catches a broken schedule', () => {
+  const bad = JSON.parse(JSON.stringify(raw));
+  bad.schedule[3].lessons = [];
+  assert.ok(L.validatePathway(bad).some((p) => /scheduled 0 times/.test(p)));
+  const bad2 = JSON.parse(JSON.stringify(raw));
+  bad2.schedule.pop();
+  assert.ok(L.validatePathway(bad2).some((p) => /schedule has 11 weeks/.test(p)));
+});
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

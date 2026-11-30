@@ -1,0 +1,41 @@
+<% const PT = 'Syllabus — ' + pathway.name + ' — MedhaIQ Campus'; const o = pathway.overview; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/learn">Learning pathway</a> / Syllabus</p>
+<h1><%= pathway.name %>: 12-week syllabus</h1>
+<p class="cv-sub">A week-by-week plan. About <%= syllabus.totalHours %> hours of guided work in total; stretch it with practice. Your progress is shown against each week.</p>
+<%- include('partials/campus-learn-draft-banner') %>
+
+<% if (o) { %>
+<div class="cv-grid">
+  <section class="cv-card cv-span-6" aria-labelledby="cvWho">
+    <h3 id="cvWho">Who it is for</h3>
+    <p style="margin:0 0 10px;"><%= o.audience %></p>
+    <h3>Before you start</h3>
+    <ul class="cv-list"><% o.prerequisites.forEach(function(p){ %><li><%= p %></li><% }); %></ul>
+  </section>
+  <section class="cv-card cv-span-6" aria-labelledby="cvOut">
+    <h3 id="cvOut">What you will be able to do</h3>
+    <ul class="cv-list"><% o.outcomes.forEach(function(p){ %><li><%= p %></li><% }); %></ul>
+  </section>
+</div>
+<% } %>
+
+<div style="margin-top:16px; display:grid; gap:12px;">
+<% syllabus.weeks.forEach(function(w){ %>
+  <section class="cv-card" aria-labelledby="wk<%= w.week %>">
+    <div class="cv-dim-head">
+      <span id="wk<%= w.week %>"><strong>Week <%= w.week %>: <%= w.title %></strong> <span class="cv-tag">· <%= w.moduleTitle %> · about <%= w.hours %> h</span></span>
+      <span class="cv-pill"><%= w.status === 'completed' ? 'Completed' : w.status === 'in_progress' ? w.itemsDone + ' of ' + w.items + ' done' : 'Not started' %></span>
+    </div>
+    <p class="cv-muted" style="margin:6px 0 8px;"><%= w.outcome %></p>
+    <ul class="cv-list">
+      <% w.lessons.forEach(function(l){ %>
+      <li><a href="/campus/learn/<%= w.moduleKey %>/<%= l.key %>"><%= l.title %></a> <span class="cv-tag">· lesson · <%= l.minutes %> min</span> <span class="cv-tag" style="float:right;"><%= l.done ? 'Done' : 'To do' %></span></li>
+      <% }); %>
+      <% if (w.exercise) { %><li><a href="/campus/learn/<%= w.moduleKey %>#ex-<%= w.exercise.key %>">Exercise: <%= w.exercise.title %></a> <span class="cv-tag">· about 60 min</span> <span class="cv-tag" style="float:right;"><%= w.exercise.done ? 'Saved' : 'To do' %></span></li><% } %>
+      <% if (w.quiz) { %><li><a href="/campus/learn/<%= w.moduleKey %>/quiz">Knowledge check: <%= w.moduleTitle %></a> <span class="cv-tag">· 15 min</span> <span class="cv-tag" style="float:right;"><%= w.quiz.passed ? 'Passed' : 'To do' %></span></li><% } %>
+    </ul>
+  </section>
+<% }); %>
+</div>
+<%- include('partials/workspace-shell-bottom') %>
