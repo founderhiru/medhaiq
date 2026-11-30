@@ -48,11 +48,26 @@ const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', mo
   <section class="cv-card cv-span-6" aria-labelledby="cvPath">
     <h3 id="cvPath">Learning pathway</h3>
     <strong><%= pathway.name %></strong> <span class="cv-muted">· <%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules</span>
-    <div class="cv-bar" style="margin:12px 0;" role="img" aria-label="Progress 0 percent"><span style="width:0%"></span></div>
-    <div class="cv-muted">0% complete — lessons, quizzes and exercises are being prepared and reviewed; they will appear here once approved.</div>
-    <ol class="cv-list" style="margin-top:12px; padding-left:18px; list-style: decimal;">
-      <% pathway.modules.forEach(function(m){ %><li><%= m %></li><% }); %>
-    </ol>
+    <% if (learning) { var pr = learning.progress; %>
+      <div class="cv-dim-head" style="margin-top:12px;"><span class="cv-muted"><%= pr.modulesCompleted %> of <%= pr.modulesTotal %> modules completed</span><strong><%= pr.overallPercent %>%</strong></div>
+      <div class="cv-bar" role="img" aria-label="Progress <%= pr.overallPercent %> percent"><span style="width: <%= pr.overallPercent %>%"></span></div>
+      <% if (learning.pathway.isDraft) { %><div class="cv-draft" style="margin-top:12px;">Draft content for review.</div><% } %>
+      <ol class="cv-list" style="margin-top:12px; padding-left:18px; list-style: decimal;">
+        <% learning.pathway.modules.forEach(function(m, i){ %><li><a href="/campus/learn/<%= m.key %>"><%= m.title %></a> <span class="cv-tag">· <%= pr.modules[i].percent %>%</span></li><% }); %>
+      </ol>
+      <p>
+        <% if (learning.next && learning.next.type === 'lesson') { %><a class="cv-btn" href="/campus/learn/<%= learning.next.module.key %>/<%= learning.next.lesson.key %>">Continue: <%= learning.next.lesson.title %></a>
+        <% } else if (learning.next) { %><a class="cv-btn" href="/campus/learn/<%= learning.next.module.key %>/quiz">Take the <%= learning.next.module.title %> knowledge check</a>
+        <% } else { %><a class="cv-btn secondary" href="/campus/learn">Review the pathway</a><% } %>
+        <a class="cv-btn secondary" href="/campus/learn">All modules</a>
+      </p>
+    <% } else { %>
+      <div class="cv-bar" style="margin:12px 0;" role="img" aria-label="Progress 0 percent"><span style="width:0%"></span></div>
+      <div class="cv-muted">0% complete. Lessons, quizzes and exercises are being prepared and reviewed; they will appear here once approved.</div>
+      <ol class="cv-list" style="margin-top:12px; padding-left:18px; list-style: decimal;">
+        <% pathway.modules.forEach(function(m){ %><li><%= m %></li><% }); %>
+      </ol>
+    <% } %>
   </section>
 
   <section class="cv-card cv-span-6" aria-labelledby="cvProj">

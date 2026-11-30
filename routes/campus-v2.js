@@ -17,11 +17,16 @@ const { requireAuth, requireAuthPage } = require('../middleware/guards');
 const cfg = require('../config/campus-v2');
 const store = require('../db/campus-v2');
 const { getUserSessions } = require('../db/interview');
+const L = require('../services/campus-learning');
+const learnDb = require('../db/campus-v2-learning');
 
 router.use((req, res, next) => {
   if (process.env.CAMPUS_V2_ENABLED !== 'on') return next('router');
   next();
 });
+
+// Phase 2: learning pathway pages + progress APIs (same flag, same guards).
+router.use('/learn', require('./campus-v2-learn'));
 
 // Burst brake for write endpoints, keyed per user when known (cookie id).
 const writeLimiter = rateLimit({
@@ -53,10 +58,23 @@ router.get('/', requireAuthPage, async (req, res) => {
       store.getSnapshots(req.user.id, 8),
       getUserSessions(req.user.id, { limit: 3 }).catch(() => []),
     ]);
+    // Learning progress (Phase 2). If no content is visible yet (all drafts and
+    // preview off) learning is null and the dashboard shows the honest
+    // "being prepared" state instead of a progress bar.
+    let learning = null;
+    const lp = L.getPathway(profile.pathway_key);
+    if (lp && lp.modules.length) {
+      const [done, passed] = await Promise.all([
+        learnDb.getCompletedLessonKeys(req.user.id, lp.key),
+        learnDb.getPassedModuleKeys(req.user.id, lp.key),
+      ]);
+      learning = { pathway: lp, progress: L.computeProgress(lp, done, passed), next: L.nextActivity(lp, done, passed) };
+    }
     res.render('campus-dashboard', {
       shellUser: req.user,
       cfg,
       profile,
+      learning,
       pathway: cfg.PATHWAYS[profile.pathway_key] || cfg.PATHWAYS[cfg.DEFAULT_PATHWAY_KEY],
       assessment,
       snapshots,

@@ -1,0 +1,10 @@
+<% if (typeof ids !== 'undefined' && ids && ids.length) { %>
+<section class="cv-card" style="margin-top:16px;" aria-labelledby="cvSrc">
+  <h3 id="cvSrc">References and sources</h3>
+  <ul class="cv-list">
+    <% ids.forEach(function(id){ var s = SOURCES[id]; if (!s) return; %>
+    <li><a href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.title %></a> <span class="cv-tag">· <%= s.publisher %></span></li>
+    <% }); %>
+  </ul>
+</section>
+<% } %>

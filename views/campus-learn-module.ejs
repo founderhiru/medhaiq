@@ -1,0 +1,66 @@
+<% const PT = module.title + ' — MedhaIQ Campus'; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/learn">Learning pathway</a> / <%= module.title %></p>
+<h1><%= module.title %></h1>
+<p class="cv-sub"><%= module.summary %></p>
+<%- include('partials/campus-learn-draft-banner') %>
+
+<div class="cv-grid">
+  <section class="cv-card cv-span-7" aria-labelledby="cvLes">
+    <h3 id="cvLes">Lessons</h3>
+    <ul class="cv-list">
+      <% module.lessons.forEach(function(l, i){ var d = done.has(l.key); %>
+      <li><a href="/campus/learn/<%= module.key %>/<%= l.key %>"><strong><%= i+1 %>. <%= l.title %></strong></a>
+        <span class="cv-tag">· <%= l.minutes %> min</span>
+        <span class="cv-pill" style="float:right;"><%= d ? 'Done' : 'To do' %></span></li>
+      <% }); %>
+    </ul>
+    <h3 style="margin-top:20px;">Knowledge check</h3>
+    <p class="cv-muted">4 questions · pass mark <%= passPercent %>% · you can retake it.
+      <% if (quiz) { %>Best score: <strong><%= Math.round(quiz.best) %>%</strong> (<%= quiz.attempts %> attempt<%= quiz.attempts === 1 ? '' : 's' %>).<% } %></p>
+    <a class="cv-btn <%= passed.has(module.key) ? 'secondary' : '' %>" href="/campus/learn/<%= module.key %>/quiz"><%= quiz ? 'Retake knowledge check' : 'Start knowledge check' %></a>
+  </section>
+
+  <section class="cv-card cv-span-5" aria-labelledby="cvObj">
+    <h3 id="cvObj">Learning objectives</h3>
+    <ul class="cv-list">
+      <% module.objectives.forEach(function(o){ %><li><%= o %></li><% }); %>
+    </ul>
+    <div class="cv-dim-head" style="margin-top:14px;"><span class="cv-muted">Module progress</span><strong><%= modProgress.percent %>%</strong></div>
+    <div class="cv-bar"><span style="width: <%= modProgress.percent %>%"></span></div>
+  </section>
+</div>
+
+<% module.exercises.forEach(function(e){ var saved = exercises[e.key]; %>
+<section class="cv-card" style="margin-top:16px;" aria-labelledby="ex-<%= e.key %>">
+  <h3 id="ex-<%= e.key %>">Practical exercise: <%= e.title %></h3>
+  <p><%= e.brief %></p>
+  <p class="cv-muted"><strong>What to submit:</strong> <%= e.deliverable %></p>
+  <p class="cv-muted">Write your own response below, or paste a link to your work. It is saved as your own evidence; it is not graded by AI.</p>
+  <form class="cv-exform" data-module="<%= module.key %>" data-exercise="<%= e.key %>">
+    <textarea name="response" rows="7" maxlength="8000" aria-label="Your response"><%= saved ? saved.response_text : '' %></textarea>
+    <div class="cv-error cv-exerr" role="alert" aria-live="polite"></div>
+    <button type="submit" class="cv-btn secondary"><%= saved ? 'Update response' : 'Save response' %></button>
+    <span class="cv-muted cv-exok" aria-live="polite"><%= saved ? 'Saved' : '' %></span>
+  </form>
+</section>
+<% }); %>
+
+<script>
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.cv-exform'), function (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var err = form.querySelector('.cv-exerr'), ok = form.querySelector('.cv-exok'), btn = form.querySelector('button');
+      err.textContent = ''; ok.textContent = ''; btn.disabled = true;
+      fetch('/campus/learn/api/exercise', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduleKey: form.dataset.module, exerciseKey: form.dataset.exercise, response: form.response.value })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) { if (x.ok) { ok.textContent = 'Saved'; } else { err.textContent = (x.d && x.d.error) || 'Something went wrong.'; } btn.disabled = false; })
+        .catch(function () { err.textContent = 'Network error. Please try again.'; btn.disabled = false; });
+    });
+  });
+})();
+</script>
+<%- include('partials/workspace-shell-bottom') %>

@@ -1,0 +1,48 @@
+<% const PT = lesson.title + ' — MedhaIQ Campus'; const ids = lesson.sources; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/learn">Learning pathway</a> / <a href="/campus/learn/<%= module.key %>"><%= module.title %></a></p>
+<h1><%= lesson.title %></h1>
+<p class="cv-sub"><%= lesson.minutes %> min read</p>
+<%- include('partials/campus-learn-draft-banner') %>
+
+<article class="cv-card cv-lesson">
+  <h3>Objectives</h3>
+  <ul class="cv-list"><% lesson.objectives.forEach(function(o){ %><li><%= o %></li><% }); %></ul>
+  <hr class="cv-hr">
+  <% lesson.blocks.forEach(function(b){ %>
+    <% if (b.t === 'p') { %><p><%= b.x %></p>
+    <% } else if (b.t === 'ul') { %><ul><% b.x.forEach(function(i){ %><li><%= i %></li><% }); %></ul>
+    <% } else if (b.t === 'code') { %><pre class="cv-code"><code><%= b.x %></code></pre>
+    <% } else if (b.t === 'note') { %><div class="cv-note"><%= b.x %></div><% } %>
+  <% }); %>
+</article>
+<%- include('partials/campus-learn-sources', { ids: ids, SOURCES: SOURCES }) %>
+
+<div class="cv-lessonbar">
+  <% if (prev) { %><a class="cv-btn secondary" href="/campus/learn/<%= module.key %>/<%= prev.key %>">← <%= prev.title %></a><% } else { %><span></span><% } %>
+  <button type="button" class="cv-btn" id="cvDone" data-module="<%= module.key %>" data-lesson="<%= lesson.key %>" data-done="<%= completed ? '1' : '0' %>"><%= completed ? '✓ Completed (undo)' : 'Mark as complete' %></button>
+  <% if (next) { %><a class="cv-btn secondary" href="/campus/learn/<%= module.key %>/<%= next.key %>"><%= next.title %> →</a>
+  <% } else { %><a class="cv-btn secondary" href="/campus/learn/<%= module.key %>/quiz">Knowledge check →</a><% } %>
+</div>
+<div class="cv-error" id="cvLerr" role="alert" aria-live="polite"></div>
+
+<script>
+(function () {
+  var b = document.getElementById('cvDone'), err = document.getElementById('cvLerr');
+  b.addEventListener('click', function () {
+    var willComplete = b.dataset.done !== '1';
+    b.disabled = true; err.textContent = '';
+    fetch('/campus/learn/api/lesson-complete', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleKey: b.dataset.module, lessonKey: b.dataset.lesson, completed: willComplete })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { b.dataset.done = willComplete ? '1' : '0'; b.textContent = willComplete ? '✓ Completed (undo)' : 'Mark as complete'; }
+        else { err.textContent = (x.d && x.d.error) || 'Something went wrong.'; }
+        b.disabled = false;
+      })
+      .catch(function () { err.textContent = 'Network error. Please try again.'; b.disabled = false; });
+  });
+})();
+</script>
+<%- include('partials/workspace-shell-bottom') %>

@@ -1343,6 +1343,7 @@ async function runMigrations() {
 
     // MedhaIQ Campus v2 Phase 1 (additive-only; own file; reversible via its `down`).
     migrations.push(require('./campus-v2-migration'));
+    migrations.push(require('./campus-v2-learning-migration')); // Phase 2: learning progress (additive, reversible)
 
     for (const m of migrations) {
       if (done.has(m.name)) {

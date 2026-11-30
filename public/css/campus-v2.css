@@ -74,3 +74,21 @@ body.campus-v2 .cv-scale-ends { display: flex; justify-content: space-between; f
   body.campus-v2 .cv-big { font-size: 36px; }
   body.campus-v2 .cv-card { padding: 16px; }
 }
+
+/* Phase 2 — learning pages */
+body.campus-v2 .cv-crumbs { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+body.campus-v2 .cv-crumbs a { color: var(--cv-blue); text-decoration: none; }
+body.campus-v2 .cv-draft { background: #FFF7E6; border: 1px solid #F2D49B; color: #7A4B00; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
+body.campus-v2 .cv-modlink:hover { border-color: #B8C2E6; }
+body.campus-v2 .cv-lesson p, body.campus-v2 .cv-lesson li { line-height: 1.65; font-size: 15px; }
+body.campus-v2 .cv-lesson ul { padding-left: 20px; }
+body.campus-v2 .cv-hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+body.campus-v2 .cv-code { background: #0F1B3D; color: #E6EBFF; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; max-width: 100%; }
+body.campus-v2 .cv-code code { font-family: 'JetBrains Mono', monospace; white-space: pre; }
+body.campus-v2 .cv-note { background: #F3EEFE; border-left: 3px solid var(--cv-purple); padding: 10px 14px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+body.campus-v2 .cv-lessonbar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 16px; }
+body.campus-v2 .cv-fb { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+body.campus-v2 .cv-fb.ok { background: #ECFDF3; border: 1px solid #ABEFC6; color: #05603A; }
+body.campus-v2 .cv-fb.no { background: #FEF3F2; border: 1px solid #FECDCA; color: #912018; }
+body.campus-v2 .cv-exform textarea { width: 100%; box-sizing: border-box; border: 1px solid #C9CFE0; border-radius: 10px; padding: 12px; font-size: 15px; font-family: inherit; resize: vertical; margin-bottom: 8px; }
+body.campus-v2 .cv-list a { color: var(--cv-blue); }

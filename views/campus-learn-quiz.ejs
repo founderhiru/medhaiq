@@ -1,0 +1,66 @@
+<% const PT = module.title + ' knowledge check — MedhaIQ Campus'; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/learn">Learning pathway</a> / <a href="/campus/learn/<%= module.key %>"><%= module.title %></a></p>
+<h1>Knowledge check: <%= module.title %></h1>
+<p class="cv-sub">Answer all <%= questions.length %> questions. You need <%= passPercent %>% to pass, and you can retake it. After you submit, you will see which answers were right and why, with a link back to the lesson.</p>
+<%- include('partials/campus-learn-draft-banner') %>
+
+<form id="cvQuizForm" novalidate>
+<% questions.forEach(function(q, i){ var parts = q.prompt.split('\n\n'); %>
+  <fieldset class="cv-q" data-qid="<%= q.id %>">
+    <p><%= i+1 %>. <%= parts[0] %></p>
+    <% if (parts.length > 1) { %><pre><%= parts.slice(1).join('\n\n') %></pre><% } %>
+    <% q.options.forEach(function(o){ %>
+    <label class="cv-opt"><input type="radio" name="<%= q.id %>" value="<%= o.id %>"><span><%= o.text %></span></label>
+    <% }); %>
+    <div class="cv-fb" hidden></div>
+  </fieldset>
+<% }); %>
+  <div class="cv-error" id="cvErr" role="alert" aria-live="polite"></div>
+  <button type="submit" class="cv-btn" id="cvSubmit">Submit answers</button>
+  <div id="cvResult" class="cv-card" hidden style="margin-top:16px;"></div>
+</form>
+
+<script>
+(function () {
+  var form = document.getElementById('cvQuizForm'), err = document.getElementById('cvErr'), btn = document.getElementById('cvSubmit');
+  var result = document.getElementById('cvResult'), moduleKey = <%- JSON.stringify(module.key) %>, lessonBase = '/campus/learn/' + moduleKey + '/';
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault(); err.textContent = '';
+    var answers = {}, missing = null;
+    Array.prototype.forEach.call(form.querySelectorAll('fieldset.cv-q'), function (fs) {
+      var c = fs.querySelector('input:checked');
+      if (c) answers[c.name] = c.value; else if (!missing) missing = fs;
+    });
+    if (missing) { err.textContent = 'Please answer every question.'; missing.scrollIntoView({ block: 'center' }); return; }
+    btn.disabled = true;
+    fetch('/campus/learn/api/quiz', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleKey: moduleKey, answers: answers })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) { err.textContent = (x.d && x.d.error) || 'Something went wrong.'; btn.disabled = false; return; }
+        var d = x.d;
+        d.results.forEach(function (r) {
+          var fs = form.querySelector('fieldset[data-qid="' + r.id + '"]'), fb = fs.querySelector('.cv-fb');
+          Array.prototype.forEach.call(fs.querySelectorAll('input'), function (i) { i.disabled = true; });
+          fb.hidden = false; fb.className = 'cv-fb ' + (r.isCorrect ? 'ok' : 'no');
+          fb.textContent = '';
+          var strong = document.createElement('strong'); strong.textContent = r.isCorrect ? 'Correct. ' : 'Not quite. ';
+          fb.appendChild(strong); fb.appendChild(document.createTextNode(r.explanation + ' '));
+          var a = document.createElement('a'); a.href = lessonBase + r.lessonKey; a.textContent = 'Review the lesson';
+          fb.appendChild(a);
+        });
+        result.hidden = false; result.textContent = '';
+        var h = document.createElement('h3'); h.textContent = d.passed ? 'Passed: ' + Math.round(d.scorePct) + '%' : 'Score: ' + Math.round(d.scorePct) + '% (pass mark ' + d.passPercent + '%)';
+        var p = document.createElement('p'); p.textContent = d.correct + ' of ' + d.total + ' correct. ' + (d.passed ? 'This counts towards your module progress.' : 'Review the lessons and try again.');
+        var back = document.createElement('a'); back.className = 'cv-btn'; back.href = '/campus/learn/' + moduleKey; back.textContent = 'Back to module';
+        var again = document.createElement('a'); again.className = 'cv-btn secondary'; again.style.marginLeft = '8px'; again.href = window.location.href; again.textContent = 'Retake';
+        result.appendChild(h); result.appendChild(p); result.appendChild(back); result.appendChild(again);
+        btn.hidden = true; result.scrollIntoView({ block: 'center' });
+      })
+      .catch(function () { err.textContent = 'Network error. Please try again.'; btn.disabled = false; });
+  });
+})();
+</script>
+<%- include('partials/workspace-shell-bottom') %>
