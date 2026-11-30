@@ -1,0 +1,23 @@
+<% const PT = 'Global AI certifications — MedhaIQ Campus'; const rd = { not_started: 'Not started', building: 'Building foundation', foundation_covered: 'Foundation covered' }; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / Certifications</p>
+<h1>Global AI certifications</h1>
+<p class="cv-sub">Recognised credentials you can work towards after, or alongside, the <%= pathway.name %> pathway. Each card shows which MedhaIQ modules cover the topics and what you would still need to study.</p>
+<div class="cv-draft">Reference information checked against official pages on <%= checkedOn %>. Exam names, formats and fees change, and fees differ by country. Always confirm on the official page before you pay. "Foundation covered" means you have passed the related MedhaIQ knowledge checks; it is not a prediction that you will pass the exam.</div>
+<% tiers.forEach(function(t){ var list = certs.filter(function(c){ return c.tier === t.key; }); if (!list.length) return; %>
+<h2 style="margin:22px 0 4px;"><%= t.title %></h2>
+<p class="cv-muted" style="margin:0 0 10px;"><%= t.blurb %></p>
+<div class="cv-grid">
+  <% list.forEach(function(c){ %>
+  <section class="cv-card cv-span-6" aria-labelledby="c-<%= c.key %>">
+    <div class="cv-dim-head"><strong id="c-<%= c.key %>"><%= c.name %></strong><span class="cv-pill"><%= rd[c.readiness] %></span></div>
+    <p class="cv-tag" style="margin:4px 0 8px;"><%= c.provider %><% if (c.code) { %> · <%= c.code %><% } %> · <%= c.level %></p>
+    <p style="margin:0 0 8px;"><%= c.summary %></p>
+    <p class="cv-muted" style="margin:0 0 10px;">MedhaIQ modules covered: <%= c.strongDone %> of <%= c.strongTotal %> core</p>
+    <a class="cv-btn secondary" href="/campus/certifications/<%= c.key %>">View details and prep plan</a>
+  </section>
+  <% }); %>
+</div>
+<% }); %>
+<p style="margin-top:20px;"><a class="cv-btn secondary" href="/campus/interview-prep">Prepare for interviews</a> <a class="cv-btn secondary" href="/campus/learn">Back to learning pathway</a></p>
+<%- include('partials/workspace-shell-bottom') %>

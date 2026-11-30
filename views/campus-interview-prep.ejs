@@ -1,0 +1,44 @@
+<% const PT = 'Interview preparation — MedhaIQ Campus'; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / Interview preparation</p>
+<h1>Interview preparation</h1>
+<p class="cv-sub">Practise what you learned in a realistic MedhaIQ interview. Choose a fresher role below; its job description steers the questions towards your pathway topics.</p>
+<div class="cv-draft">Interview practice uses your MedhaIQ plan's interview minutes, the same as any other interview. These role descriptions are draft content for review.</div>
+
+<section class="cv-card" style="margin-top:12px;" aria-labelledby="howto">
+  <h3 id="howto">How to practise</h3>
+  <ol class="cv-list" style="padding-left:18px;"><% steps.forEach(function(s){ %><li><%= s %></li><% }); %></ol>
+</section>
+
+<div class="cv-grid" style="margin-top:14px;">
+<% presets.forEach(function(p){ %>
+  <section class="cv-card cv-span-6" aria-labelledby="p-<%= p.key %>">
+    <div class="cv-dim-head"><strong id="p-<%= p.key %>"><%= p.roleTitle %></strong><span class="cv-pill"><%= p.suggested ? 'Ready to practise' : 'Best after Week ' + p.afterWeek %></span></div>
+    <p style="margin:6px 0 8px;"><%= p.summary %></p>
+    <p class="cv-muted" style="margin:0 0 6px;"><strong>Related modules:</strong>
+      <% p.related.forEach(function(m, i){ %><a href="/campus/learn/<%= m.key %>"><%= m.title %></a><%= m.passed ? ' (passed)' : '' %><%= i < p.related.length - 1 ? ', ' : '' %><% }); %></p>
+    <p class="cv-muted" style="margin:0 0 4px;"><strong>Be ready to answer:</strong></p>
+    <ul class="cv-list"><% p.beReady.forEach(function(q){ %><li><%= q %></li><% }); %></ul>
+    <p style="margin:10px 0 0;">
+      <button type="button" class="cv-btn" data-copy="jd-<%= p.key %>" data-role="<%= p.roleTitle %>">Copy job description</button>
+      <a class="cv-btn secondary" href="/interview">Open interview setup</a>
+    </p>
+    <p class="cv-tag" id="msg-<%= p.key %>" role="status" aria-live="polite" style="margin:6px 0 0;"></p>
+    <textarea id="jd-<%= p.key %>" readonly aria-label="Job description for <%= p.roleTitle %>" style="position:absolute;left:-9999px;"><%= p.jdText %></textarea>
+  </section>
+<% }); %>
+</div>
+<p style="margin-top:20px;"><a class="cv-btn secondary" href="/campus/certifications">Global certifications</a> <a class="cv-btn secondary" href="/campus/learn">Back to learning pathway</a></p>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var ta = document.getElementById(b.getAttribute('data-copy'));
+    var key = b.getAttribute('data-copy').replace('jd-', '');
+    var msg = document.getElementById('msg-' + key);
+    function ok() { msg.textContent = 'Copied. Use the role title "' + b.getAttribute('data-role') + '" and paste the job description in the interview setup.'; }
+    function fail() { ta.style.position = 'static'; ta.style.width = '100%'; ta.style.height = '140px'; ta.select(); msg.textContent = 'Copy this text manually (Ctrl/Cmd+C).'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fail); else fail();
+  });
+});
+</script>
+<%- include('partials/workspace-shell-bottom') %>

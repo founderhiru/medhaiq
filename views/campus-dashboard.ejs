@@ -60,6 +60,8 @@ const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', mo
         <% } else if (learning.next) { %><a class="cv-btn" href="/campus/learn/<%= learning.next.module.key %>/quiz">Take the <%= learning.next.module.title %> knowledge check</a>
         <% } else { %><a class="cv-btn secondary" href="/campus/learn">Review the pathway</a><% } %>
         <a class="cv-btn secondary" href="/campus/learn">All modules</a>
+        <a class="cv-btn secondary" href="/campus/certifications">Certifications</a>
+        <a class="cv-btn secondary" href="/campus/interview-prep">Interview prep</a>
       </p>
     <% } else { %>
       <div class="cv-bar" style="margin:12px 0;" role="img" aria-label="Progress 0 percent"><span style="width:0%"></span></div>

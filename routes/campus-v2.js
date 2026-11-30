@@ -27,6 +27,7 @@ router.use((req, res, next) => {
 
 // Phase 2: learning pathway pages + progress APIs (same flag, same guards).
 router.use('/learn', require('./campus-v2-learn'));
+router.use('/', require('./campus-v2-career'));
 
 // Burst brake for write endpoints, keyed per user when known (cookie id).
 const writeLimiter = rateLimit({

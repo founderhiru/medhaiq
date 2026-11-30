@@ -1,0 +1,39 @@
+<% const PT = cert.name + ' — MedhaIQ Campus'; const rd = { not_started: 'Not started', building: 'Building foundation', foundation_covered: 'Foundation covered' }; %>
+<%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
+<p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/certifications">Certifications</a> / <%= cert.provider %></p>
+<h1><%= cert.name %></h1>
+<p class="cv-sub"><%= cert.provider %><% if (cert.code) { %> · Exam <%= cert.code %><% } %> · <%= cert.level %> · <%= rd[cert.readiness] %></p>
+<div class="cv-draft">Checked against official pages on <%= checkedOn %>. Confirm the exam, format and fee in your country on the official page before booking.</div>
+<div class="cv-grid" style="margin-top:12px;">
+  <section class="cv-card cv-span-6">
+    <h3>What it covers</h3>
+    <p style="margin:0 0 8px;"><%= cert.summary %></p>
+    <p class="cv-muted" style="margin:0 0 8px;"><strong>Who it suits:</strong> <%= cert.audience %></p>
+    <p class="cv-muted" style="margin:0 0 8px;"><strong>Format:</strong> <%= cert.format %></p>
+    <% cert.notes.forEach(function(n){ %><p class="cv-muted" style="margin:0 0 8px;"><strong>Note:</strong> <%= n %></p><% }); %>
+    <p style="margin:12px 0 0;"><a class="cv-btn" href="<%= cert.officialUrl %>" target="_blank" rel="noopener noreferrer">Official page</a></p>
+  </section>
+  <section class="cv-card cv-span-6">
+    <h3>Your MedhaIQ modules for this certification</h3>
+    <ul class="cv-list">
+      <% cert.mapping.forEach(function(m){ %>
+      <li><a href="/campus/learn/<%= m.module %>"><%= m.title %></a> <span class="cv-tag">· <%= m.coverage === 'strong' ? 'core overlap' : 'partial overlap' %></span> <span class="cv-tag" style="float:right;"><%= m.passed ? 'Knowledge check passed' : 'Not passed yet' %></span></li>
+      <% }); %>
+    </ul>
+    <p class="cv-muted" style="margin:8px 0 0;">Overlap is MedhaIQ's indicative view of topic coverage. The official exam guide is the authority.</p>
+  </section>
+  <section class="cv-card cv-span-6">
+    <h3>What you will still need to study</h3>
+    <ul class="cv-list"><% cert.gaps.forEach(function(g){ %><li><%= g %></li><% }); %></ul>
+    <% if (cert.studyUrls.length) { %>
+    <h3 style="margin-top:14px;">Official study material</h3>
+    <ul class="cv-list"><% cert.studyUrls.forEach(function(s){ %><li><a href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.title %></a><% if (s.note) { %> <span class="cv-tag">· <%= s.note %></span><% } %></li><% }); %></ul>
+    <% } %>
+  </section>
+  <section class="cv-card cv-span-6">
+    <h3>Prep plan</h3>
+    <ol class="cv-list" style="padding-left:18px;"><% prepSteps.forEach(function(p){ %><li><%= p %></li><% }); %></ol>
+  </section>
+</div>
+<p style="margin-top:20px;"><a class="cv-btn secondary" href="/campus/certifications">All certifications</a> <a class="cv-btn secondary" href="/campus/interview-prep">Prepare for interviews</a></p>
+<%- include('partials/workspace-shell-bottom') %>

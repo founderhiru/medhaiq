@@ -20,6 +20,14 @@ Audience: AIROCK (founder). Branch: `campus-v2-staging`. Never touch `main` or t
 7. Knowledge check (pass mark 70%). Answers are scored on the server; failed attempts are recorded and can be retaken.
 8. Dashboard shows overall progress and the next activity.
 
+## B2. Certifications and interview preparation (student view)
+1. `/campus/certifications` lists six global credentials in three tiers: Microsoft Azure AI Fundamentals (AI-901), AWS Certified AI Practitioner (AIF-C01), Google Cloud Generative AI Leader, NVIDIA NCA-GENL, Databricks Generative AI Engineer Associate, and the IBM AI Engineering Professional Certificate (Coursera).
+2. Each card shows how many core MedhaIQ modules the student has passed against that certification. "Foundation covered" means those knowledge checks are passed; it is not a prediction of exam results.
+3. A certification page shows what it covers, the format, an official link, which MedhaIQ modules overlap, what the student still needs to study, and a 5-step prep plan.
+4. `/campus/interview-prep` offers five fresher role presets (Generative AI Developer, Machine Learning Engineer, AI Engineer Intern, AI-enabled Data Analyst, AI Project Walkthrough). Each has related modules and six "be ready to answer" prompts.
+5. The student presses "Copy job description", opens the normal `/interview` setup, enters the role title, chooses the earliest career stage, pastes the job description and starts. The interview engine is unchanged and uses the student's normal interview minutes.
+6. Fees are deliberately not stored because they vary by country. Founder review: open each official link and re-check exam names and codes before launch; Microsoft retired AI-900 on 30 June 2026 in favour of AI-901, and Databricks changed its exam on 18 March 2026.
+
 ## C. Founder workflow: content review and approval
 Content is in `content/campus/ai_genai_foundations/` and every lesson/module is `status: 'draft'`.
 1. With `CAMPUS_V2_SHOW_DRAFT_CONTENT=on` (staging only), read every lesson; a "draft" banner is shown.
@@ -44,4 +52,4 @@ Content is in `content/campus/ai_genai_foundations/` and every lesson/module is 
 5. Switch `CAMPUS_V2_ENABLED` off at any time to hide Campus (`/campus` returns 404) without removing data.
 
 ## F. Not built yet
-Learning Mentor (Phase 3), Campus interview presets and learning-to-interview link (Phase 4), guided projects, Career Readiness Passport and entitlements (Phase 5), accessibility, performance and cost controls (Phase 6).
+Guided projects and Career Readiness Passport (Phase 5), accessibility, performance and cost controls (Phase 6). The AI Learning Mentor was dropped by decision.
