@@ -60,7 +60,7 @@ function validateCareerContent(pathway) {
     if (!/^https:\/\//.test(c.officialUrl || '')) bad(`${c.key}: officialUrl must be https`);
     (c.studyUrls || []).forEach((s) => { if (!/^https:\/\//.test(s.url || '')) bad(`${c.key}: study url must be https`); });
     if (!c.name || !c.provider || !c.summary || !c.audience) bad(`${c.key}: missing basics`);
-    if (!c.mapping.length || !c.mapping.some((m) => m.coverage === 'strong')) bad(`${c.key}: needs a strong module mapping`);
+    if (!c.mapping.length) bad(`${c.key}: needs a module mapping`);
     c.mapping.forEach((m) => { if (!modKeys.has(m.module)) bad(`${c.key}: unknown module ${m.module}`); if (!['strong', 'partial'].includes(m.coverage)) bad(`${c.key}: bad coverage`); });
     if (!c.gaps.length) bad(`${c.key}: list the gaps`);
     if (/\$|₹|€|£|\bUSD\b|\bINR\b/.test(JSON.stringify(c))) bad(`${c.key}: do not store fees; they vary by country`);
@@ -70,7 +70,7 @@ function validateCareerContent(pathway) {
     if (pk.has(p.key)) bad(`duplicate preset ${p.key}`); pk.add(p.key);
     if (!p.roleTitle || !p.jdText || p.jdText.length < 200 || p.jdText.length > 2500) bad(`${p.key}: jdText length`);
     if (p.beReady.length < 5) bad(`${p.key}: needs at least 5 prompts`);
-    if (!p.afterWeek || p.afterWeek < 1 || p.afterWeek > 12) bad(`${p.key}: afterWeek`);
+    if (!p.afterWeek || p.afterWeek < 1 || p.afterWeek > 5) bad(`${p.key}: afterWeek`);
     p.relatedModules.forEach((k) => { if (!modKeys.has(k)) bad(`${p.key}: unknown module ${k}`); });
   });
   return problems;

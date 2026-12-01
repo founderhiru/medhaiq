@@ -11,9 +11,9 @@ function check(name, fn) {
   try { fn(); console.log('  ✓ ' + name); passed++; }
   catch (e) { console.log('  ✗ ' + name + '\n      ' + e.message.split('\n')[0]); failed++; }
 }
-const pathway = L.getPathway('ai_genai_foundations');
+const pathway = L.getPathway('ai_career_ready');
 
-check('career content passes validation', () => assert.deepStrictEqual(C.validateCareerContent(L.getRawPathway('ai_genai_foundations')), []));
+check('career content passes validation', () => assert.deepStrictEqual(C.validateCareerContent(L.getRawPathway('ai_career_ready')), []));
 check('every certification links to an https official page', () => CERTIFICATIONS.forEach((c) => assert.ok(/^https:\/\//.test(c.officialUrl))));
 check('no fees are stored (they vary by country)', () => assert.ok(!/[$₹€£]/.test(JSON.stringify(CERTIFICATIONS))));
 check('Microsoft entry points to AI-901 and notes the AI-900 retirement', () => {
@@ -40,7 +40,7 @@ check('presets suggest practice only when related modules are passed', () => {
 });
 check('validation catches broken content', () => {
   const orig = CERTIFICATIONS[0].officialUrl; CERTIFICATIONS[0].officialUrl = 'http://x';
-  const probs = C.validateCareerContent(L.getRawPathway('ai_genai_foundations'));
+  const probs = C.validateCareerContent(L.getRawPathway('ai_career_ready'));
   CERTIFICATIONS[0].officialUrl = orig;
   assert.ok(probs.some((p) => /officialUrl must be https/.test(p)));
 });

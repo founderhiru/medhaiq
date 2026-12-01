@@ -12,57 +12,66 @@
 // SCORING RULE: Campus readiness (0–100) is a separate measure from the
 // five-vector interview score. They are never combined or stored together.
 
-const ASSESSMENT_VERSION = 'baseline-v1';
+const ASSESSMENT_VERSION = 'baseline-v2';
 
 const EDUCATION_LEVELS = [
   { id: 'btech_final', label: 'B.E. / B.Tech — final year' },
   { id: 'btech_other', label: 'B.E. / B.Tech — earlier year' },
   { id: 'graduate_fresh', label: 'Recent graduate (0–1 year)' },
   { id: 'mtech', label: 'M.E. / M.Tech / MCA' },
+  { id: 'degree_ug', label: 'Undergraduate (B.Sc. / B.Com. / BBA / B.A.)' },
   { id: 'other', label: 'Other' },
 ];
 
 const BRANCHES = [
   'Computer Science & Engineering', 'Information Technology', 'AI & Data Science',
   'Electronics & Communication', 'Electrical & Electronics', 'Mechanical',
-  'Civil', 'Other',
+  'Civil', 'Commerce / Management', 'Science', 'Arts & Humanities', 'Other',
 ];
 
 const SKILL_OPTIONS = [
   'Python', 'Java', 'C / C++', 'JavaScript', 'SQL', 'Data structures & algorithms',
   'Machine learning basics', 'Git / GitHub', 'Cloud basics', 'Web development',
+  'Using ChatGPT or similar tools', 'Excel / Sheets', 'Presentations', 'Writing and communication',
 ];
 
 const TARGET_ROLES = [
   'AI / ML Engineer', 'Generative AI Engineer', 'Data Analyst', 'Data Scientist',
-  'Software Engineer', 'Full-Stack Developer', 'Cloud / DevOps Engineer', 'Not sure yet',
+  'Software Engineer', 'Full-Stack Developer', 'Cloud / DevOps Engineer',
+  'Business / Operations Analyst', 'Marketing & Content', 'Product / Project Management',
+  'Consulting / Strategy', 'Not sure yet',
 ];
 
 const CAREER_INTERESTS = [
   'Generative AI & LLMs', 'Machine learning', 'Data analytics', 'Software product development',
   'Cloud & infrastructure', 'Cybersecurity', 'Research',
+  'Business & operations', 'Marketing & content', 'Product & project management',
 ];
 
-// Only pathway available in this release. More are added here, not in code.
+// Only pathway offered in this release. Profiles saved with the earlier
+// 'ai_genai_foundations' key are mapped to it (services/campus-learning.js).
 const PATHWAYS = {
-  ai_genai_foundations: {
-    key: 'ai_genai_foundations',
-    name: 'AI & Generative AI Foundations',
-    weeks: 12,
-    status: 'content_in_preparation', // lessons ship in Phase 2, after content review
+  ai_career_ready: {
+    key: 'ai_career_ready',
+    name: 'AI Career Ready',
+    weeks: 5,
+    status: 'content_in_preparation',
     modules: [
-      'AI Foundations',
-      'Python Foundations',
-      'Data and Machine Learning',
-      'Generative AI and LLMs',
-      'Embeddings and RAG',
-      'AI Agents and Tool Calling',
-      'Responsible AI',
-      'Career and Interview Preparation',
+      'What AI is and how it works',
+      'Using AI responsibly',
+      'Prompting and checking AI output',
+      'Choosing and using AI assistants',
+      'Research and learning tools',
+      'Workplace and creation tools',
+      'Research and document analysis',
+      'Presentations, data insights and productivity',
+      'AI careers and CV evidence',
+      'AI interviews and your certification plan',
     ],
   },
 };
-const DEFAULT_PATHWAY_KEY = 'ai_genai_foundations';
+const DEFAULT_PATHWAY_KEY = 'ai_career_ready';
+const LEGACY_PATHWAY_KEYS = { ai_genai_foundations: 'ai_career_ready' };
 
 const PROJECT_TEMPLATES = [
   { key: 'rag_assistant', name: 'AI Knowledge Assistant using RAG' },
@@ -71,8 +80,8 @@ const PROJECT_TEMPLATES = [
 ];
 
 const DIMENSIONS = {
-  technical: { label: 'Technical foundations', method: 'knowledge check' },
-  problem_solving: { label: 'Problem-solving', method: 'knowledge check' },
+  technical: { label: 'AI awareness', method: 'knowledge check' },
+  problem_solving: { label: 'Judgment with AI', method: 'knowledge check' },
   communication: { label: 'Communication', method: 'self-reported' },
   resume: { label: 'Resume readiness', method: 'self-reported' },
   interview: { label: 'Interview readiness', method: 'self-reported' },
@@ -83,90 +92,96 @@ const DIMENSION_ORDER = ['technical', 'problem_solving', 'communication', 'resum
 const QUESTIONS = [
   {
     id: 't1', dimension: 'technical', type: 'mcq',
-    prompt: 'Which data structure gives average O(1) lookup by key?',
+    prompt: 'Which statement about generative AI is most accurate?',
     options: [
-      { id: 'a', text: 'Hash table' }, { id: 'b', text: 'Linked list' },
-      { id: 'c', text: 'Sorted array (binary search)' }, { id: 'd', text: 'Stack' },
+      { id: 'a', text: 'It looks up verified facts in a database and never makes mistakes' },
+      { id: 'b', text: 'It generates new text, images or other content from patterns learned in training, and can be wrong' },
+      { id: 'c', text: 'It always lists the sources behind its answers' },
+      { id: 'd', text: 'It understands topics exactly as a person does' },
     ],
-    correct: 'a',
+    correct: 'b',
   },
   {
     id: 't2', dimension: 'technical', type: 'mcq',
-    prompt: 'In machine learning, what does overfitting mean?',
+    prompt: 'What is a “hallucination” in AI output?',
     options: [
-      { id: 'a', text: 'The model performs well on training data but poorly on unseen data' },
-      { id: 'b', text: 'The model is too simple to capture the pattern in the data' },
-      { id: 'c', text: 'The model trains too slowly' },
-      { id: 'd', text: 'The dataset has too many rows' },
+      { id: 'a', text: 'A spelling mistake in your prompt' },
+      { id: 'b', text: 'A slow response from the tool' },
+      { id: 'c', text: 'A plausible-sounding answer that is incorrect or invented' },
+      { id: 'd', text: 'A software update to the model' },
+    ],
+    correct: 'c',
+  },
+  {
+    id: 't3', dimension: 'technical', type: 'mcq',
+    prompt: 'What is a prompt?',
+    options: [
+      { id: 'a', text: 'The instruction and context you give an AI tool' },
+      { id: 'b', text: 'The licence for using the tool' },
+      { id: 'c', text: 'The data used to train the model' },
+      { id: 'd', text: 'The tool’s memory of past users' },
     ],
     correct: 'a',
   },
   {
-    id: 't3', dimension: 'technical', type: 'mcq',
-    prompt: 'Which SQL clause filters groups after aggregation?',
-    options: [
-      { id: 'a', text: 'WHERE' }, { id: 'b', text: 'HAVING' },
-      { id: 'c', text: 'ORDER BY' }, { id: 'd', text: 'LIMIT' },
-    ],
-    correct: 'b',
-  },
-  {
     id: 't4', dimension: 'technical', type: 'mcq',
-    prompt: 'What does a large language model (LLM) do at each generation step?',
+    prompt: 'Why should you avoid pasting confidential or personal data into a public AI tool?',
     options: [
-      { id: 'a', text: 'Looks up the answer in a database of facts' },
-      { id: 'b', text: 'Predicts the next token from the context so far' },
-      { id: 'c', text: 'Runs the user’s code and returns its output' },
-      { id: 'd', text: 'Searches the internet for matching pages' },
+      { id: 'a', text: 'It makes the answers longer' },
+      { id: 'b', text: 'The tool cannot read text' },
+      { id: 'c', text: 'It changes your grammar settings' },
+      { id: 'd', text: 'The data may be stored or used under the tool’s terms, so private information could be exposed' },
     ],
-    correct: 'b',
+    correct: 'd',
   },
   {
     id: 'p1', dimension: 'problem_solving', type: 'mcq',
-    prompt: 'You must find whether a value exists in a sorted list of 1,000,000 numbers. Which approach is the most efficient?',
+    prompt: 'An AI tool gives you a statistic for your report. What is the best next step?',
     options: [
-      { id: 'a', text: 'Check every element from the start' },
-      { id: 'b', text: 'Binary search' },
-      { id: 'c', text: 'Sort the list again, then scan' },
-      { id: 'd', text: 'Copy the list, then scan' },
+      { id: 'a', text: 'Use it, as the tool sounded confident' },
+      { id: 'b', text: 'Check it against a reliable primary source before using it' },
+      { id: 'c', text: 'Ask the tool to say it again more confidently' },
+      { id: 'd', text: 'Round it so it looks less specific' },
     ],
     correct: 'b',
   },
   {
     id: 'p2', dimension: 'problem_solving', type: 'mcq',
-    prompt: 'A program works for small inputs but is far too slow for large ones. What is the best first step?',
+    prompt: 'The first AI answer is vague and generic. What is the best next step?',
     options: [
-      { id: 'a', text: 'Buy a faster machine' },
-      { id: 'b', text: 'Rewrite it in another language' },
-      { id: 'c', text: 'Identify where the time is spent and check the algorithm’s complexity' },
-      { id: 'd', text: 'Remove the comments' },
+      { id: 'a', text: 'Accept it and move on' },
+      { id: 'b', text: 'Switch to a different tool without changing the question' },
+      { id: 'c', text: 'Add context to your prompt: the audience, the format and what a good answer looks like' },
+      { id: 'd', text: 'Ask the same short question again' },
     ],
     correct: 'c',
   },
   {
     id: 'p3', dimension: 'problem_solving', type: 'mcq',
-    prompt: 'What is the output of the following Python code?\n\nx = [1, 2, 3]\ny = x\ny.append(4)\nprint(len(x))',
+    prompt: 'Your college allows AI for brainstorming but not for writing submitted answers. You are unsure whether drafting a summary counts. What is right?',
     options: [
-      { id: 'a', text: '3' }, { id: 'b', text: '4' },
-      { id: 'c', text: 'An error' }, { id: 'd', text: '1' },
+      { id: 'a', text: 'Draft it with AI and submit it as your own' },
+      { id: 'b', text: 'Follow the stated policy and ask your instructor when you are unsure' },
+      { id: 'c', text: 'Use AI and hide it so no one asks' },
+      { id: 'd', text: 'Assume anything is allowed unless it is banned by name' },
     ],
     correct: 'b',
   },
   {
     id: 'p4', dimension: 'problem_solving', type: 'mcq',
-    prompt: 'A feature request is vague. What should you do first?',
+    prompt: 'You want to compare two AI tools for a task. What is the fairest way?',
     options: [
-      { id: 'a', text: 'Start coding the most likely interpretation' },
-      { id: 'b', text: 'Clarify the goal, users and constraints before building' },
-      { id: 'c', text: 'Wait until someone else defines it' },
-      { id: 'd', text: 'Copy a similar feature from another product' },
+      { id: 'a', text: 'Choose the one with the nicer design' },
+      { id: 'b', text: 'Give both the same prompt and material, compare against your own criteria and check the facts' },
+      { id: 'c', text: 'Read one review and decide' },
+      { id: 'd', text: 'Use whichever answers faster once' },
     ],
     correct: 'b',
   },
   // Self-rated items: 1 (not at all) – 5 (very confident). Reported as such.
   {
     id: 'c1', dimension: 'communication', type: 'scale',
-    prompt: 'I can explain a technical concept to a non-technical person clearly.',
+    prompt: 'I can explain how an AI tool works, and what its limits are, to someone who is not technical.',
   },
   {
     id: 'c2', dimension: 'communication', type: 'scale',
@@ -182,7 +197,7 @@ const QUESTIONS = [
   },
   {
     id: 'i1', dimension: 'interview', type: 'scale',
-    prompt: 'I have practised answering technical interview questions out loud.',
+    prompt: 'I have practised answering interview questions out loud, including questions about AI.',
   },
   {
     id: 'i2', dimension: 'interview', type: 'scale',
@@ -247,8 +262,8 @@ function scoreAssessment(responses) {
 }
 
 const ACTIONS = {
-  technical: 'Start the AI & Generative AI Foundations pathway, beginning with AI Foundations and Python Foundations.',
-  problem_solving: 'Practise explaining your approach step by step; use a Campus interview round on programming fundamentals once available.',
+  technical: 'Start the AI Career Ready pathway with Week 1: what AI is and how it works.',
+  problem_solving: 'Work through Week 2, prompting and checking AI output, and practise verifying every AI answer against a reliable source.',
   communication: 'Practise a two-minute explanation of one project you built, covering the problem, your part and the result.',
   resume: 'Upload your resume to Resume Intelligence and rewrite project bullets to show your contribution and outcome.',
   interview: 'Run a practice interview to get your first five-vector feedback report.',
@@ -290,7 +305,8 @@ function validateProfileInput(body) {
   if (!college) return { ok: false, error: 'Please enter your college.' };
   const targetRole = str(b.targetRole, 120);
   if (!TARGET_ROLES.includes(targetRole)) return { ok: false, error: 'Please choose a target role.' };
-  const pathwayKey = str(b.pathwayKey, 60) || DEFAULT_PATHWAY_KEY;
+  const rawKey = str(b.pathwayKey, 60) || DEFAULT_PATHWAY_KEY;
+  const pathwayKey = LEGACY_PATHWAY_KEYS[rawKey] || rawKey;
   if (!PATHWAYS[pathwayKey]) return { ok: false, error: 'Unknown learning pathway.' };
 
   return {
@@ -312,7 +328,7 @@ function validateProfileInput(body) {
 module.exports = {
   ASSESSMENT_VERSION,
   EDUCATION_LEVELS, BRANCHES, SKILL_OPTIONS, TARGET_ROLES, CAREER_INTERESTS,
-  PATHWAYS, DEFAULT_PATHWAY_KEY, PROJECT_TEMPLATES,
+  PATHWAYS, DEFAULT_PATHWAY_KEY, LEGACY_PATHWAY_KEYS, PROJECT_TEMPLATES,
   DIMENSIONS, DIMENSION_ORDER, QUESTIONS,
   getPublicQuestions, scoreAssessment, buildRecommendations, validateProfileInput,
 };

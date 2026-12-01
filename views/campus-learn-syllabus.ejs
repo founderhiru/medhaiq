@@ -1,7 +1,7 @@
 <% const PT = 'Syllabus — ' + pathway.name + ' — MedhaIQ Campus'; const o = pathway.overview; %>
 <%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
 <p class="cv-crumbs"><a href="/campus">Campus</a> / <a href="/campus/learn">Learning pathway</a> / Syllabus</p>
-<h1><%= pathway.name %>: 12-week syllabus</h1>
+<h1><%= pathway.name %>: <%= pathway.weeks %>-week roadmap</h1>
 <p class="cv-sub">A week-by-week plan. About <%= syllabus.totalHours %> hours of guided work in total; stretch it with practice. Your progress is shown against each week.</p>
 <%- include('partials/campus-learn-draft-banner') %>
 
@@ -21,10 +21,20 @@
 <% } %>
 
 <div style="margin-top:16px; display:grid; gap:12px;">
-<% syllabus.weeks.forEach(function(w){ %>
-  <section class="cv-card" aria-labelledby="wk<%= w.week %>">
+<% syllabus.weeks.forEach(function(w, idx){ %>
+  <% if (w.comingSoon) { %>
+  <section class="cv-card" aria-labelledby="wk<%= idx %>">
     <div class="cv-dim-head">
-      <span id="wk<%= w.week %>"><strong>Week <%= w.week %>: <%= w.title %></strong> <span class="cv-tag">· <%= w.moduleTitle %> · about <%= w.hours %> h</span></span>
+      <span id="wk<%= idx %>"><strong>Week <%= w.week %>: <%= w.title %></strong></span>
+      <span class="cv-pill">In preparation</span>
+    </div>
+    <p class="cv-muted" style="margin:6px 0 8px;"><%= w.outcome %></p>
+    <div class="cv-tag"><%= w.topics.join(' · ') %></div>
+  </section>
+  <% return; } %>
+  <section class="cv-card" aria-labelledby="wk<%= idx %>">
+    <div class="cv-dim-head">
+      <span id="wk<%= idx %>"><strong>Week <%= w.week %>: <%= w.title %></strong> <span class="cv-tag">· <%= w.moduleTitle %> · about <%= w.hours %> h</span></span>
       <span class="cv-pill"><%= w.status === 'completed' ? 'Completed' : w.status === 'in_progress' ? w.itemsDone + ' of ' + w.items + ' done' : 'Not started' %></span>
     </div>
     <p class="cv-muted" style="margin:6px 0 8px;"><%= w.outcome %></p>

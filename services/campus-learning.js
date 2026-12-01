@@ -15,8 +15,14 @@
 const { SOURCES } = require('../content/campus/ai_genai_foundations/sources');
 
 const PATHWAY_LOADERS = {
+  ai_career_ready: () => require('../content/campus/ai_career_ready'),
+  // Archived technical pathway: kept so its lessons can be reused; not offered to students.
   ai_genai_foundations: () => require('../content/campus/ai_genai_foundations'),
 };
+
+// Profiles created before the AI Career Ready pathway map to it.
+const LEGACY_PATHWAY_KEYS = { ai_genai_foundations: 'ai_career_ready' };
+const resolvePathwayKey = (key) => LEGACY_PATHWAY_KEYS[key] || key;
 
 const QUIZ_PASS_PERCENT = 70;
 
@@ -33,7 +39,7 @@ function getRawPathway(key) {
 
 /** Student-visible pathway: only approved content (or drafts when enabled). */
 function getPathway(key) {
-  const raw = getRawPathway(key);
+  const raw = getRawPathway(resolvePathwayKey(key));
   if (!raw) return null;
   const modules = raw.modules
     .filter(isVisible)
@@ -41,8 +47,8 @@ function getPathway(key) {
     .filter((m) => m.lessons.length > 0);
   const visibleLessons = new Set(modules.flatMap((m) => m.lessons.map((l) => l.key)));
   const schedule = (raw.schedule || [])
-    .map((w) => ({ ...w, lessons: w.lessons.filter((k) => visibleLessons.has(k)) }))
-    .filter((w) => modules.some((m) => m.key === w.module) && (w.lessons.length || w.quiz || w.exercise));
+    .map((w) => (w.upcoming ? w : { ...w, lessons: w.lessons.filter((k) => visibleLessons.has(k)) }))
+    .filter((w) => w.upcoming || (modules.some((m) => m.key === w.module) && (w.lessons.length || w.quiz || w.exercise)));
   return {
     key: raw.key,
     name: raw.name,
@@ -50,6 +56,7 @@ function getPathway(key) {
     weeks: raw.weeks,
     overview: raw.overview || null,
     schedule,
+    upcoming: raw.upcoming || [],
     review: raw.review,
     isDraft: showDraft() && raw.modules.some((m) => m.status !== 'approved' || m.lessons.some((l) => l.status !== 'approved')),
     modules,
@@ -167,6 +174,14 @@ function buildSyllabus(pathway, completedLessonKeys, passedModuleKeys, exerciseK
   const ex = exerciseKeys instanceof Set ? exerciseKeys : new Set(exerciseKeys || []);
   let totalMinutes = 0;
   const weeks = (pathway.schedule || []).map((w) => {
+    if (w.upcoming) {
+      const up = (pathway.upcoming || []).find((u) => u.key === w.upcoming) || {};
+      return {
+        week: w.week, title: w.title, outcome: w.outcome,
+        moduleKey: w.upcoming, moduleTitle: up.title || w.title, topics: up.topics || [],
+        comingSoon: true, lessons: [], quiz: null, exercise: null, hours: 0, items: 0, itemsDone: 0, status: 'coming_soon',
+      };
+    }
     const mod = pathway.modules.find((m) => m.key === w.module);
     const lessons = w.lessons.map((k) => {
       const l = mod.lessons.find((x) => x.key === k);
@@ -244,15 +259,26 @@ function validatePathway(raw) {
       if (!e.title || !e.brief || !e.deliverable) bad(`${e.key}: needs title, brief, deliverable`);
     });
   });
+  const upcomingKeys = new Set((raw.upcoming || []).map((u) => u.key));
+  (raw.upcoming || []).forEach((u) => { if (moduleKeys.has(u.key)) bad(`upcoming ${u.key} duplicates a module`); if (!u.title || !u.summary) bad(`upcoming ${u.key}: needs title and summary`); });
+  weeks += upcomingKeys.size * 0.5;
   if (raw && raw.weeks && weeks !== raw.weeks) bad(`module weeks sum to ${weeks}, pathway says ${raw.weeks}`);
   if (!Array.isArray(raw.schedule) || !raw.schedule.length) bad('pathway needs a schedule');
   else {
     const sched = raw.schedule;
-    sched.forEach((w, i) => { if (w.week !== i + 1) bad(`schedule week ${w.week} out of order (expected ${i + 1})`); });
-    if (raw.weeks && sched.length !== raw.weeks) bad(`schedule has ${sched.length} weeks, pathway says ${raw.weeks}`);
+    sched.forEach((w, i) => { if (i > 0 && w.week < sched[i - 1].week) bad(`schedule week ${w.week} out of order`); });
+    const distinctWeeks = new Set(sched.map((w) => w.week));
+    if (raw.weeks && (distinctWeeks.size !== raw.weeks || Math.max(...distinctWeeks) !== raw.weeks || Math.min(...distinctWeeks) !== 1)) bad(`schedule covers ${distinctWeeks.size} weeks, pathway says ${raw.weeks}`);
+    const seenUpcoming = [];
     const seenLessons = []; const seenQuiz = []; const seenEx = [];
     let lastModuleIdx = -1;
     sched.forEach((w) => {
+      if (w.upcoming) {
+        if (!upcomingKeys.has(w.upcoming)) bad(`week ${w.week}: unknown upcoming module ${w.upcoming}`);
+        seenUpcoming.push(w.upcoming);
+        if (!w.title || !w.outcome) bad(`week ${w.week}: needs title and outcome`);
+        return;
+      }
       const mi = (raw.modules || []).findIndex((m) => m.key === w.module);
       if (mi === -1) { bad(`week ${w.week}: unknown module ${w.module}`); return; }
       if (mi < lastModuleIdx) bad(`week ${w.week}: modules out of order`);
@@ -263,6 +289,7 @@ function validatePathway(raw) {
       if (w.quiz) seenQuiz.push(m.key);
       if (w.exercise) { if (!m.exercises.some((e) => e.key === w.exercise)) bad(`week ${w.week}: exercise ${w.exercise} not in ${m.key}`); seenEx.push(w.exercise); }
     });
+    upcomingKeys.forEach((k) => { const n = seenUpcoming.filter((x) => x === k).length; if (n !== 1) bad(`upcoming ${k} scheduled ${n} times`); });
     const allLessons = (raw.modules || []).flatMap((m) => m.lessons.map((l) => l.key));
     allLessons.forEach((k) => { const n = seenLessons.filter((x) => x === k).length; if (n !== 1) bad(`lesson ${k} scheduled ${n} times`); });
     (raw.modules || []).forEach((m) => {
@@ -277,6 +304,6 @@ function validatePathway(raw) {
 
 module.exports = {
   SOURCES, QUIZ_PASS_PERCENT,
-  getRawPathway, getPathway, findModule, findLesson,
+  getRawPathway, getPathway, resolvePathwayKey, LEGACY_PATHWAY_KEYS, findModule, findLesson,
   getPublicQuiz, scoreQuiz, computeProgress, nextActivity, validatePathway, showDraft, buildSyllabus, QUIZ_MINUTES, EXERCISE_MINUTES,
 };

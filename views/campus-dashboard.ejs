@@ -10,7 +10,7 @@ const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', mo
 <%- include('partials/workspace-shell-top', { pageTitle: 'Campus — MedhaIQ', activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
 
 <h1>MedhaIQ Campus</h1>
-<p class="cv-sub">From Campus to Career. Learn. Build. Practice. Get Hired.<br>
+<p class="cv-sub">Learn AI. Master AI Tools. Get Certified. Get Career-Ready.<br>
   Target: <strong><%= profile.target_role %></strong> · <%= profile.college %><%= profile.graduation_year ? ' · Class of ' + profile.graduation_year : '' %></p>
 
 <div class="cv-grid">
@@ -47,7 +47,7 @@ const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', mo
 
   <section class="cv-card cv-span-6" aria-labelledby="cvPath">
     <h3 id="cvPath">Learning pathway</h3>
-    <strong><%= pathway.name %></strong> <span class="cv-muted">· <%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules</span>
+    <strong><%= pathway.name %></strong> <span class="cv-muted">· <%= pathway.weeks %> weeks</span>
     <% if (learning) { var pr = learning.progress; %>
       <div class="cv-dim-head" style="margin-top:12px;"><span class="cv-muted"><%= pr.modulesCompleted %> of <%= pr.modulesTotal %> modules completed</span><strong><%= pr.overallPercent %>%</strong></div>
       <div class="cv-bar" role="img" aria-label="Progress <%= pr.overallPercent %> percent"><span style="width: <%= pr.overallPercent %>%"></span></div>

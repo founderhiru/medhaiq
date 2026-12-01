@@ -2,9 +2,9 @@
 <%- include('partials/workspace-shell-top', { pageTitle: PT, activeNav: 'campus', shellUser: shellUser, extraStylesheets: ['/css/career-workspace.css', '/css/campus-v2.css'], bodyClass: 'campus-v2' }) %>
 <p class="cv-crumbs"><a href="/campus">Campus</a> / Learning pathway</p>
 <h1><%= pathway.name %></h1>
-<p class="cv-sub"><%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules. Each module has lessons, a knowledge check and a practical exercise. Lessons record your progress; knowledge-check scores are learning scores and are separate from your interview scores.</p>
+<p class="cv-sub"><%= pathway.weeks %> weeks · <%= pathway.modules.length %> modules available now<% if (pathway.upcoming.length) { %>, <%= pathway.upcoming.length %> more in preparation<% } %>. Each module has short lessons, a knowledge check and a practical exercise. Lessons record your progress; knowledge-check scores are learning scores and are separate from your interview scores.</p>
 <%- include('partials/campus-learn-draft-banner') %>
-<p style="margin:0 0 12px;"><a class="cv-btn secondary" href="/campus/learn/syllabus">View the 12-week syllabus</a> <a class="cv-btn secondary" href="/campus/certifications">Global certifications</a> <a class="cv-btn secondary" href="/campus/interview-prep">Interview preparation</a></p>
+<p style="margin:0 0 12px;"><a class="cv-btn secondary" href="/campus/learn/syllabus">View the 5-week roadmap</a> <a class="cv-btn secondary" href="/campus/certifications">Global certifications</a> <a class="cv-btn secondary" href="/campus/interview-prep">Interview preparation</a></p>
 
 <div class="cv-card">
   <div class="cv-dim-head"><strong>Overall progress</strong><strong><%= progress.overallPercent %>%</strong></div>
@@ -36,4 +36,17 @@
   </a>
 <% }); %>
 </div>
+<% if (pathway.upcoming.length) { %>
+<h3 style="margin-top:24px;">In preparation: AI tools and applied skills</h3>
+<p class="cv-muted">These modules are being written and reviewed. They are shown so you can see the full roadmap; they are not available yet and are not counted in your progress.</p>
+<div style="display:grid; gap:12px;">
+<% pathway.upcoming.forEach(function(u){ %>
+  <div class="cv-card">
+    <div class="cv-dim-head"><span><strong><%= u.title %></strong> <span class="cv-tag">· Week <%= u.week %></span></span><span class="cv-pill">In preparation</span></div>
+    <div class="cv-muted" style="margin-top:6px;"><%= u.summary %></div>
+    <div class="cv-tag" style="margin-top:6px;"><%= u.topics.join(' · ') %></div>
+  </div>
+<% }); %>
+</div>
+<% } %>
 <%- include('partials/workspace-shell-bottom') %>
